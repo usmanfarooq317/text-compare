@@ -42,6 +42,9 @@
     --empty:#e9edf3;
     --hatch:rgba(27,43,68,.05);
     --shadow:0 1px 2px rgba(27,43,68,.06),0 8px 24px -16px rgba(27,43,68,.35);
+    /* syntax colours (Postman-style) */
+    --tk-key:#a626a4; --tk-str:#3f8f3e; --tk-num:#b76b01; --tk-bool:#0b7ec2;
+    --tk-punc:#6b7890; --tk-tag:#d2453a; --tk-attr:#b76b01; --tk-com:#8a94a6;
   }
   [data-theme="dark"]{
     --page:#181c24;
@@ -67,6 +70,8 @@
     --empty:#2a2f3b;
     --hatch:rgba(255,255,255,.035);
     --shadow:0 1px 2px rgba(0,0,0,.25),0 10px 28px -16px rgba(0,0,0,.6);
+    --tk-key:#c792ea; --tk-str:#b5d98a; --tk-num:#f5a97f; --tk-bool:#7fd3f0;
+    --tk-punc:#8f9bb0; --tk-tag:#f07c82; --tk-attr:#f2c46d; --tk-com:#7f8ba1;
   }
 
   *{box-sizing:border-box;margin:0;padding:0}
@@ -96,14 +101,15 @@
   main.container{padding-top:18px;padding-bottom:32px}
 
   /* ---------- Editors + Compare ---------- */
-  .editors{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch}
+  .editors{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:start}
+  .editors .mid{align-self:center}
   .mid{display:flex;flex-direction:column;justify-content:center;gap:8px;width:104px}
-  .editor{background:var(--panel);border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;overflow:hidden}
-  .ed-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line);background:var(--head);flex-wrap:wrap}
+  .editor{background:var(--panel);border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;position:relative}
+  .ed-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line);background:var(--head);flex-wrap:wrap;border-radius:10px 10px 0 0}
   .ed-head h2{font-size:.92rem;font-weight:600}
   .badge{font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:5px;background:var(--accent-tint);color:var(--accent)}
   .badge:empty{display:none}
-  .badge.bad{background:var(--del-bg);color:var(--del-ink);cursor:help}
+  .badge.bad{background:var(--del-bg);color:var(--del-ink)}
   .ed-tools{margin-left:auto;display:flex;gap:6px}
   .tool{
     display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--line-strong);
@@ -111,11 +117,39 @@
   }
   .tool svg{color:var(--accent)}
   .tool:hover{background:var(--accent-tint);border-color:var(--accent);color:var(--accent)}
-  textarea{
-    width:100%;height:300px;min-height:200px;resize:vertical;border:0;outline:none;display:block;
-    background:var(--field);color:var(--ink);padding:10px 12px;font-size:.76rem;line-height:1.55;
-    white-space:pre;overflow:auto;tab-size:2;
+  .ta-wrap{position:relative;background:var(--field)}
+  textarea,.code{
+    font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.76rem;line-height:1.55;
+    padding:10px 12px;tab-size:2;white-space:pre;word-wrap:normal;letter-spacing:normal;margin:0;border:0;
   }
+  textarea{
+    width:100%;height:300px;min-height:120px;resize:none;outline:none;display:block;
+    background:transparent;color:var(--ink);caret-color:var(--ink);overflow:auto;position:relative;z-index:1;
+  }
+  /* coloured copy of the text, drawn behind the (transparent) textarea */
+  .code{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--ink);display:none}
+  .ta-wrap.colored .code{display:block}
+  .ta-wrap.colored textarea{color:transparent}
+  .ta-wrap.colored textarea::selection{background:rgba(91,143,224,.3);color:transparent}
+  .code .k{color:var(--tk-key)} .code .s{color:var(--tk-str)} .code .n{color:var(--tk-num)}
+  .code .b{color:var(--tk-bool)} .code .p{color:var(--tk-punc)} .code .t{color:var(--tk-tag)}
+  .code .a{color:var(--tk-attr)} .code .c{color:var(--tk-com)}
+
+  /* ---------- Resize handles ---------- */
+  .rz-s{
+    height:12px;background:var(--head);border-top:1px solid var(--line);border-radius:0 0 10px 10px;
+    cursor:ns-resize;position:relative;touch-action:none;
+  }
+  .rz-s::after{content:"";position:absolute;left:50%;top:4px;width:36px;height:3px;margin-left:-18px;border-radius:2px;background:var(--line-strong)}
+  .rz-s:hover::after,.rz-s.active::after{background:var(--accent)}
+  .rz-x{position:absolute;top:10px;bottom:10px;width:10px;cursor:ew-resize;z-index:3;touch-action:none}
+  .rz-x::after{content:"";position:absolute;top:0;bottom:0;left:4px;width:2px;border-radius:2px;background:transparent}
+  .rz-x:hover::after,.rz-x.active::after{background:var(--accent)}
+  .rz-l{left:-12px} .rz-r{right:-12px}
+  .rz-c{position:absolute;bottom:-6px;width:16px;height:16px;z-index:4;touch-action:none}
+  .rz-c.rz-r{right:-12px;cursor:nwse-resize} .rz-c.rz-l{left:-12px;cursor:nesw-resize}
+  body.resizing{user-select:none}
+  body.resizing.rx{cursor:ew-resize} body.resizing.ry{cursor:ns-resize} body.resizing.rxy{cursor:nwse-resize}
   textarea::placeholder{color:var(--muted);font-family:'IBM Plex Sans',sans-serif;font-size:.84rem}
   .ed-err{display:none;padding:6px 12px;font-size:.76rem;color:var(--del-ink);background:var(--del-bg);border-top:1px solid var(--line)}
   .ed-err.show{display:block}
@@ -206,7 +240,8 @@
 
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   @media (max-width:900px){
-    .editors{grid-template-columns:1fr}
+    .editors{grid-template-columns:1fr!important}
+    .rz-x,.rz-c{display:none}
     .mid{flex-direction:row;width:auto}
     .btn-primary{flex:1;flex-direction:row;padding:10px}
     textarea{height:200px}
@@ -245,8 +280,12 @@
           <button class="tool" type="button" data-act="clear"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Clear</button>
         </div>
       </div>
-      <textarea id="left" spellcheck="false" placeholder="Paste the original text"></textarea>
+      <div class="ta-wrap" id="wrapLeft"><pre class="code" id="codeLeft" aria-hidden="true"></pre><textarea id="left" spellcheck="false" placeholder="Paste the original text"></textarea></div>
       <div class="ed-err" id="errLeft"></div>
+      <div class="rz-s" data-side="left" data-x="0" data-y="1" title="Drag to resize · double-click to reset"></div>
+      <div class="rz-x rz-l" data-side="left" data-x="-1" data-y="0" title="Drag to resize · double-click to reset"></div>
+      <div class="rz-x rz-r" data-side="left" data-x="1" data-y="0" title="Drag to resize · double-click to reset"></div>
+      <div class="rz-c rz-r" data-side="left" data-x="1" data-y="1" title="Drag to resize · double-click to reset"></div>
     </div>
 
     <div class="mid">
@@ -268,8 +307,12 @@
           <button class="tool" type="button" data-act="clear"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Clear</button>
         </div>
       </div>
-      <textarea id="right" spellcheck="false" placeholder="Paste the changed text"></textarea>
+      <div class="ta-wrap" id="wrapRight"><pre class="code" id="codeRight" aria-hidden="true"></pre><textarea id="right" spellcheck="false" placeholder="Paste the changed text"></textarea></div>
       <div class="ed-err" id="errRight"></div>
+      <div class="rz-s" data-side="right" data-x="0" data-y="1" title="Drag to resize · double-click to reset"></div>
+      <div class="rz-x rz-l" data-side="right" data-x="-1" data-y="0" title="Drag to resize · double-click to reset"></div>
+      <div class="rz-x rz-r" data-side="right" data-x="1" data-y="0" title="Drag to resize · double-click to reset"></div>
+      <div class="rz-c rz-l" data-side="right" data-x="-1" data-y="1" title="Drag to resize · double-click to reset"></div>
     </div>
   </section>
   <input type="file" id="fileInput" hidden accept=".txt,.json,.xml,.wsdl,.xsd,.soap,.html,.htm,.yaml,.yml,.log,.csv,.properties,.conf,text/*">
@@ -344,15 +387,105 @@
   }
 
   const sides = {
-    left:  { ta: L, badge: $('badgeLeft'),  err: $('errLeft') },
-    right: { ta: R, badge: $('badgeRight'), err: $('errRight') },
+    left:  { ta: L, badge: $('badgeLeft'),  err: $('errLeft'),  code: $('codeLeft'),  wrap: $('wrapLeft'),  ed: $('edLeft'),  lang: null },
+    right: { ta: R, badge: $('badgeRight'), err: $('errRight'), code: $('codeRight'), wrap: $('wrapRight'), ed: $('edRight'), lang: null },
   };
+
+  // ---------- Syntax colouring (JSON / XML / SOAP), like Postman ----------
+  const MAX_COLOR = 400000;   // very large texts stay plain so typing stays fast
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const tok = (cls, t) => `<span class="${cls}">${esc(t)}</span>`;
+
+  function colorJSON(t) {
+    const re = /("(?:\\.|[^"\\\n])*"?)(\s*:)?|(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|\b(true|false|null)\b|([{}\[\],:])/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(t))) {
+      out += esc(t.slice(last, m.index));
+      if (m[1] !== undefined) out += m[2] !== undefined ? tok('k', m[1]) + tok('p', m[2]) : tok('s', m[1]);
+      else if (m[3] !== undefined) out += tok('n', m[3]);
+      else if (m[4] !== undefined) out += tok('b', m[4]);
+      else out += tok('p', m[5]);
+      last = re.lastIndex;
+    }
+    return out + esc(t.slice(last));
+  }
+  function colorAttrs(t) {
+    const re = /([\w:.-]+)(\s*=\s*)("[^"]*"|'[^']*')/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(t))) {
+      out += esc(t.slice(last, m.index)) + tok('a', m[1]) + tok('p', m[2]) + tok('s', m[3]);
+      last = re.lastIndex;
+    }
+    return out + esc(t.slice(last));
+  }
+  function colorXML(t) {
+    const re = /(<!--[\s\S]*?(?:-->|$))|(<!\[CDATA\[|\]\]>)|(<\?)([\w:.-]*)([^<>]*?)(\?>)|(<\/?)([\w:.-]+)([^<>]*?)(\/?>)/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(t))) {
+      out += esc(t.slice(last, m.index));
+      if (m[1] !== undefined) out += tok('c', m[1]);
+      else if (m[2] !== undefined) out += tok('c', m[2]);
+      else if (m[3] !== undefined) out += tok('p', m[3]) + tok('t', m[4]) + colorAttrs(m[5]) + tok('p', m[6]);
+      else out += tok('p', m[7]) + tok('t', m[8]) + colorAttrs(m[9]) + tok('p', m[10]);
+      last = re.lastIndex;
+    }
+    return out + esc(t.slice(last));
+  }
+  function langOf(format) {
+    if (format === 'json' || format === 'jsonl') return 'json';
+    if (format === 'xml' || format === 'soap' || format === 'html') return 'xml';
+    return null;
+  }
+  function syncScroll(side) { const s = sides[side]; s.code.scrollTop = s.ta.scrollTop; s.code.scrollLeft = s.ta.scrollLeft; }
+  function renderColor(side) {
+    const s = sides[side], v = s.ta.value;
+    if (!s.lang || !v || v.length > MAX_COLOR) { s.wrap.classList.remove('colored'); s.code.textContent = ''; return; }
+    s.code.innerHTML = (s.lang === 'json' ? colorJSON(v) : colorXML(v)) + '\n';
+    s.wrap.classList.add('colored');
+    syncScroll(side);
+  }
+  ['left', 'right'].forEach(side => sides[side].ta.addEventListener('scroll', () => syncScroll(side)));
+
+  // ---------- Resizable boxes (drag the sides, bottom or corner; double-click to reset) ----------
+  const grid = document.querySelector('.editors');
+  const MIN_W = 260, MIN_H = 120;
+  function resetSize() { grid.style.gridTemplateColumns = ''; L.style.height = R.style.height = ''; ['left','right'].forEach(syncScroll); }
+  document.querySelectorAll('.rz-s, .rz-x, .rz-c').forEach(h => {
+    h.addEventListener('dblclick', resetSize);
+    h.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const side = h.dataset.side, dx = +h.dataset.x, dy = +h.dataset.y, s = sides[side];
+      const startX = e.clientX, startY = e.clientY;
+      const startW = s.ed.getBoundingClientRect().width, startH = s.ta.offsetHeight;
+      const maxW = grid.getBoundingClientRect().width - document.querySelector('.mid').getBoundingClientRect().width - 28 - MIN_W;
+      h.classList.add('active'); try { h.setPointerCapture(e.pointerId); } catch (_) {}
+      document.body.classList.add('resizing', dx && dy ? 'rxy' : dx ? 'rx' : 'ry');
+      const move = ev => {
+        if (dx) {
+          const w = Math.round(Math.max(MIN_W, Math.min(maxW, startW + dx * (ev.clientX - startX))));
+          grid.style.gridTemplateColumns = side === 'left' ? `${w}px auto minmax(0,1fr)` : `minmax(0,1fr) auto ${w}px`;
+        }
+        if (dy) {
+          const hgt = Math.max(MIN_H, startH + (ev.clientY - startY)) + 'px';
+          L.style.height = R.style.height = hgt;          // keep both boxes the same height
+        }
+      };
+      const up = () => {
+        h.classList.remove('active');
+        document.body.classList.remove('resizing', 'rx', 'ry', 'rxy');
+        h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+      };
+      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    });
+  });
 
   // Format badge, e.g. "SOAP 1.1" or "Invalid JSON" (details on hover)
   function setBadge(side, info) {
     const s = sides[side];
     s.badge.className = 'badge'; s.badge.textContent = ''; s.badge.title = '';
     s.err.classList.remove('show');
+    s.lang = info ? langOf(info.format) : null;     // colour the text when it is JSON / XML / SOAP
+    renderColor(side);
     if (!info || info.format === 'empty') return;
     if (info.valid) {
       s.badge.textContent = info.label;
@@ -372,8 +505,9 @@
       try { setBadge(side, await post('/api/detect', { text })); } catch (e) {}
     }, 350);
   }
-  L.addEventListener('input', () => scheduleDetect('left'));
-  R.addEventListener('input', () => scheduleDetect('right'));
+  // re-colour on every keystroke so the colours always line up with the text
+  L.addEventListener('input', () => { renderColor('left'); scheduleDetect('left'); });
+  R.addEventListener('input', () => { renderColor('right'); scheduleDetect('right'); });
 
   // ---------- Editor buttons ----------
   let openTarget = 'left';
@@ -381,14 +515,16 @@
     const side = ed.id === 'edLeft' ? 'left' : 'right';
     ed.querySelectorAll('.tool').forEach(btn => btn.addEventListener('click', async () => {
       const act = btn.dataset.act, ta = sides[side].ta;
-      if (act === 'clear') { ta.value = ''; scheduleDetect(side); ta.focus(); }
+      if (act === 'clear') { ta.value = ''; renderColor(side); scheduleDetect(side); ta.focus(); }
       if (act === 'open') { openTarget = side; $('fileInput').click(); }
       if (act === 'format') {
         if (!ta.value.trim()) return;
         try {
           // always format; broken data is formatted as well as possible and marked "Invalid ..."
           const r = await post('/api/format', { text: ta.value, sortKeys: $('optSort').checked });
-          hideAlert(); ta.value = r.result; scheduleDetect(side);
+          hideAlert(); ta.value = r.result;
+          sides[side].lang = /^JSON/.test(r.format) ? 'json' : /^(SOAP|XML|HTML)/.test(r.format) ? 'xml' : null;
+          renderColor(side); scheduleDetect(side);
           toast(r.valid ? 'Formatted' : `Formatted (invalid ${r.format})`);
         } catch (e) { showAlert(e.message); }
       }
@@ -399,13 +535,13 @@
     const f = e.target.files[0]; if (!f) return;
     if (f.size > 3 * 1024 * 1024) { showAlert('That file is larger than 3 MB. Choose a smaller file.'); return; }
     const reader = new FileReader();
-    reader.onload = () => { sides[openTarget].ta.value = reader.result; scheduleDetect(openTarget); };
+    reader.onload = () => { sides[openTarget].ta.value = reader.result; renderColor(openTarget); scheduleDetect(openTarget); };
     reader.readAsText(f);
     e.target.value = '';
   });
 
   $('clearBtn').addEventListener('click', () => {
-    L.value = R.value = ''; scheduleDetect('left'); scheduleDetect('right');
+    L.value = R.value = ''; renderColor('left'); renderColor('right'); scheduleDetect('left'); scheduleDetect('right');
     $('results').classList.remove('show'); hideAlert(); L.focus();
   });
 
